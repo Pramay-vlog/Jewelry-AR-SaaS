@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build & test outputs
+dist/
+dist-ssr/
+coverage/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs & editor artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.local

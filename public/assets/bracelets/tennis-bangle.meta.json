@@ -1,0 +1,32 @@
+{
+  "assetId": "tennis-bangle-stack-01",
+  "name": "Tennis Pavé Stack",
+  "category": "bracelet",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": { "x": 0, "y": 0, "z": 0 },
+  "scale": 1.0,
+  "materialPreset": "white-gold",
+  "modelUrl": "/assets/bracelets/tennis-bangle.glb",
+  "status": "approved",
+  "companionAssets": [
+    {
+      "id": "stack-cuff-1",
+      "name": "Sculpted Beaded Cuff",
+      "modelUrl": "/assets/bracelets/chain-cuff.glb",
+      "axialOffset": -0.26,
+      "scale": 0.98,
+      "materialPreset": "yellow-gold"
+    },
+    {
+      "id": "stack-tennis-2",
+      "name": "Rose Pavé Bangle",
+      "modelUrl": "/assets/bracelets/tennis-bangle.glb",
+      "axialOffset": -0.52,
+      "scale": 0.96,
+      "materialPreset": "rose-gold"
+    }
+  ]
+}

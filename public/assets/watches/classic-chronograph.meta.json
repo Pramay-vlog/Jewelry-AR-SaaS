@@ -1,0 +1,14 @@
+{
+  "assetId": "classic-chronograph-01",
+  "name": "Classic Chronograph Watch",
+  "category": "watch",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": { "x": 0, "y": 0, "z": 0 },
+  "scale": 1.0,
+  "materialPreset": "platinum",
+  "modelUrl": "/assets/watches/classic-chronograph.glb",
+  "status": "approved"
+}

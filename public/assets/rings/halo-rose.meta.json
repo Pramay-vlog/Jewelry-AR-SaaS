@@ -1,0 +1,26 @@
+{
+  "assetId": "halo-rose-01",
+  "name": "Halo Cushion Ring",
+  "category": "ring",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": {
+    "x": 0,
+    "y": -0.02,
+    "z": 0
+  },
+  "scale": 1.06,
+  "materialPreset": "rose-gold",
+  "modelUrl": "/assets/rings/halo-rose.glb",
+  "status": "approved",
+  "dimensionsMm": {
+    "innerDiameterMm": 17.5,
+    "bandWidthMm": 2.2
+  },
+  "compression": {
+    "draco": false,
+    "ktx2": false
+  }
+}

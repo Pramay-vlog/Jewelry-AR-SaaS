@@ -1,0 +1,26 @@
+{
+  "assetId": "eternity-pave-01",
+  "name": "Eternity Pavé Band",
+  "category": "ring",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": {
+    "x": 0,
+    "y": 0.04,
+    "z": 0
+  },
+  "scale": 0.96,
+  "materialPreset": "white-gold",
+  "modelUrl": "/assets/rings/eternity-pave.glb",
+  "status": "approved",
+  "dimensionsMm": {
+    "innerDiameterMm": 17.0,
+    "bandWidthMm": 2.1
+  },
+  "compression": {
+    "draco": false,
+    "ktx2": false
+  }
+}

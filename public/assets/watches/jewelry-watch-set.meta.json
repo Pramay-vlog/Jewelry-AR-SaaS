@@ -1,0 +1,32 @@
+{
+  "assetId": "royal-watch-set-01",
+  "name": "Chronograph & Bracelet Set",
+  "category": "watch-set",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": { "x": 0, "y": 0, "z": 0 },
+  "scale": 1.0,
+  "materialPreset": "yellow-gold",
+  "modelUrl": "/assets/watches/classic-chronograph.glb",
+  "status": "approved",
+  "companionAssets": [
+    {
+      "id": "set-bangle-proximal",
+      "name": "Companion Tennis Bangle",
+      "modelUrl": "/assets/bracelets/tennis-bangle.glb",
+      "axialOffset": -0.36,
+      "scale": 0.94,
+      "materialPreset": "yellow-gold"
+    },
+    {
+      "id": "set-cuff-proximal",
+      "name": "Companion Beaded Cuff",
+      "modelUrl": "/assets/bracelets/chain-cuff.glb",
+      "axialOffset": -0.64,
+      "scale": 0.92,
+      "materialPreset": "rose-gold"
+    }
+  ]
+}

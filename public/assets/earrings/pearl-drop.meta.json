@@ -1,0 +1,14 @@
+{
+  "assetId": "pearl-drop-earring-01",
+  "name": "Pearl Drop Earrings",
+  "category": "earring",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": { "x": 0, "y": -0.18, "z": 0 },
+  "scale": 1.0,
+  "materialPreset": "yellow-gold",
+  "modelUrl": "/assets/earrings/pearl-drop.glb",
+  "status": "approved"
+}

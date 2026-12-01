@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: jewelry_ar_saas
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - '5432:5432'
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./server/migrations/0001_release3_schema.sql:/docker-entrypoint-initdb.d/01_release3.sql:ro
+      - ./server/migrations/0002_release4_integrations.sql:/docker-entrypoint-initdb.d/02_release4.sql:ro
+      - ./server/migrations/0003_release5_ai_generation.sql:/docker-entrypoint-initdb.d/03_release5.sql:ro
+      - ./server/migrations/0004_release7_production.sql:/docker-entrypoint-initdb.d/04_release7.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d jewelry_ar_saas']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: node:24-alpine
+    working_dir: /app
+    command: node server/index.ts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: '4175'
+      API_TOKEN_SECRET: ${API_TOKEN_SECRET:-dev-only-override-me-before-production-32b}
+      BILLING_WEBHOOK_SECRET: ${BILLING_WEBHOOK_SECRET:-}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:4173}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-*}
+      OBJECT_STORAGE_DIR: /data/object-storage
+      USAGE_RETENTION_DAYS: ${USAGE_RETENTION_DAYS:-30}
+    ports:
+      - '4175:4175'
+    volumes:
+      - ./:/app:ro
+      - object_storage:/data/object-storage
+
+volumes:
+  pg_data:
+  object_storage:

@@ -1,0 +1,32 @@
+{
+  "assetId": "chain-cuff-stack-01",
+  "name": "Sculpted Cuff Trio",
+  "category": "bracelet",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": { "x": 0, "y": 0, "z": 0 },
+  "scale": 1.0,
+  "materialPreset": "yellow-gold",
+  "modelUrl": "/assets/bracelets/chain-cuff.glb",
+  "status": "approved",
+  "companionAssets": [
+    {
+      "id": "stack-cuff-2",
+      "name": "Pavé Accent Bangle",
+      "modelUrl": "/assets/bracelets/tennis-bangle.glb",
+      "axialOffset": -0.26,
+      "scale": 0.98,
+      "materialPreset": "yellow-gold"
+    },
+    {
+      "id": "stack-cuff-3",
+      "name": "Platinum Cuff",
+      "modelUrl": "/assets/bracelets/chain-cuff.glb",
+      "axialOffset": -0.52,
+      "scale": 0.96,
+      "materialPreset": "platinum"
+    }
+  ]
+}

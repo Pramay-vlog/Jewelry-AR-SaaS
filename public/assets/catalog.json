@@ -1,0 +1,14 @@
+{
+  "manifests": [
+    "/assets/rings/solitaire-gold.meta.json",
+    "/assets/rings/eternity-pave.meta.json",
+    "/assets/rings/halo-rose.meta.json",
+    "/assets/earrings/pearl-drop.meta.json",
+    "/assets/earrings/diamond-hoop.meta.json",
+    "/assets/bracelets/tennis-bangle.meta.json",
+    "/assets/bracelets/chain-cuff.meta.json",
+    "/assets/necklaces/pendant-chain.meta.json",
+    "/assets/watches/classic-chronograph.meta.json",
+    "/assets/watches/jewelry-watch-set.meta.json"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "assetId": "pendant-necklace-01",
+  "name": "Solitaire Pendant Necklace",
+  "category": "necklace",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": { "x": 0, "y": -0.06, "z": 0 },
+  "scale": 1.0,
+  "materialPreset": "yellow-gold",
+  "modelUrl": "/assets/necklaces/pendant-chain.glb",
+  "status": "approved"
+}

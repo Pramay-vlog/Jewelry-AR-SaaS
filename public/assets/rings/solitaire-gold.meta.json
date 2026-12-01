@@ -1,0 +1,26 @@
+{
+  "assetId": "solitaire-gold-01",
+  "name": "Classic Solitaire Band",
+  "category": "ring",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "scale": 1,
+  "materialPreset": "yellow-gold",
+  "modelUrl": "/assets/rings/solitaire-gold.glb",
+  "status": "approved",
+  "dimensionsMm": {
+    "innerDiameterMm": 17.3,
+    "bandWidthMm": 2.4
+  },
+  "compression": {
+    "draco": false,
+    "ktx2": false
+  }
+}

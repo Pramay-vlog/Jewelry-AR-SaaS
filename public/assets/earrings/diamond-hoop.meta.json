@@ -1,0 +1,14 @@
+{
+  "assetId": "diamond-hoop-earring-01",
+  "name": "Pavé Diamond Hoops",
+  "category": "earring",
+  "format": "glb",
+  "version": 1,
+  "units": "meters",
+  "targetFinger": "ring",
+  "anchorOffset": { "x": 0, "y": -0.12, "z": 0 },
+  "scale": 0.95,
+  "materialPreset": "white-gold",
+  "modelUrl": "/assets/earrings/diamond-hoop.glb",
+  "status": "approved"
+}
