@@ -42,6 +42,56 @@ export interface UseRingRendererResult {
   modelError: string | null;
 }
 
+function measureRenderCanvas(canvas: HTMLCanvasElement): { width: number; height: number } {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    width: canvas.clientWidth || Math.round(rect.width) || canvas.width,
+    height: canvas.clientHeight || Math.round(rect.height) || canvas.height,
+  };
+}
+
+/** Subscribes to canvas/media resize and metadata changes so mobile viewport shifts re-project cleanly. */
+function subscribeStageLayoutSync(params: {
+  canvas: HTMLCanvasElement;
+  controller: RingSceneController;
+  video?: HTMLVideoElement | null;
+  photo?: HTMLImageElement | null;
+  onLayoutChange: () => void;
+}): () => void {
+  const { canvas, controller, video, photo, onLayoutChange } = params;
+
+  const handleResize = () => {
+    const { width, height } = measureRenderCanvas(canvas);
+    if (width > 0 && height > 0) {
+      controller.resize(width, height);
+    }
+    onLayoutChange();
+  };
+
+  const resizeObserver =
+    typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+  resizeObserver?.observe(canvas);
+
+  video?.addEventListener('loadedmetadata', onLayoutChange);
+  video?.addEventListener('resize', onLayoutChange);
+  photo?.addEventListener('load', onLayoutChange);
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+  }
+
+  return () => {
+    resizeObserver?.disconnect();
+    video?.removeEventListener('loadedmetadata', onLayoutChange);
+    video?.removeEventListener('resize', onLayoutChange);
+    photo?.removeEventListener('load', onLayoutChange);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+    }
+  };
+}
+
 export function useRingRenderer({
   cameraStatus,
   facingMode,
@@ -59,6 +109,7 @@ export function useRingRenderer({
   const [modelStatus, setModelStatus] = useState<RingModelStatus>('idle');
   const [rendererError, setRendererError] = useState<string | null>(null);
   const [modelError, setModelError] = useState<string | null>(null);
+  const [layoutRevision, setLayoutRevision] = useState(0);
 
   const controllerRef = useRef<RingSceneController | null>(null);
   const metalPresetRef = useRef(metalPreset);
@@ -139,25 +190,24 @@ export function useRingRenderer({
         );
       });
 
-    const handleResize = () => {
-      if (canvas.clientWidth > 0 && canvas.clientHeight > 0) {
-        controller.resize(canvas.clientWidth, canvas.clientHeight);
-      }
-    };
-
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
-    resizeObserver?.observe(canvas);
+    const unsubscribeLayout = subscribeStageLayoutSync({
+      canvas,
+      controller,
+      video: videoRef.current,
+      onLayoutChange: () => {
+        setLayoutRevision((prev) => prev + 1);
+      },
+    });
 
     return () => {
       cancelled = true;
-      resizeObserver?.disconnect();
+      unsubscribeLayout();
       controller.dispose();
       if (controllerRef.current === controller) {
         controllerRef.current = null;
       }
     };
-  }, [asset.modelUrl, cameraStatus, renderCanvasRef]);
+  }, [asset.modelUrl, cameraStatus, renderCanvasRef, videoRef]);
 
   useEffect(() => {
     const controller = controllerRef.current;
@@ -168,8 +218,7 @@ export function useRingRenderer({
       return;
     }
 
-    const canvasWidth = canvas.clientWidth || canvas.width;
-    const canvasHeight = canvas.clientHeight || canvas.height;
+    const { width: canvasWidth, height: canvasHeight } = measureRenderCanvas(canvas);
     const videoWidth = video.videoWidth || canvasWidth;
     const videoHeight = video.videoHeight || canvasHeight;
 
@@ -198,6 +247,7 @@ export function useRingRenderer({
     facingMode,
     fitScale,
     latestFrame,
+    layoutRevision,
     modelStatus,
     renderCanvasRef,
     videoRef,
@@ -245,6 +295,7 @@ export function useJewelryRenderer({
   const [modelStatus, setModelStatus] = useState<RingModelStatus>('idle');
   const [rendererError, setRendererError] = useState<string | null>(null);
   const [modelError, setModelError] = useState<string | null>(null);
+  const [layoutRevision, setLayoutRevision] = useState(0);
 
   const controllerRef = useRef<RingSceneController | null>(null);
   const metalPresetRef = useRef(metalPreset);
@@ -310,24 +361,24 @@ export function useJewelryRenderer({
       return;
     }
 
-    const handleResize = () => {
-      if (canvas.clientWidth > 0 && canvas.clientHeight > 0) {
-        controller.resize(canvas.clientWidth, canvas.clientHeight);
-      }
-    };
-
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
-    resizeObserver?.observe(canvas);
+    const unsubscribeLayout = subscribeStageLayoutSync({
+      canvas,
+      controller,
+      video: videoRef.current,
+      photo: photoElementRef?.current,
+      onLayoutChange: () => {
+        setLayoutRevision((prev) => prev + 1);
+      },
+    });
 
     return () => {
-      resizeObserver?.disconnect();
+      unsubscribeLayout();
       controller.dispose();
       if (controllerRef.current === controller) {
         controllerRef.current = null;
       }
     };
-  }, [isStageActive, renderCanvasRef]);
+  }, [isStageActive, photoElementRef, renderCanvasRef, videoRef]);
 
   useEffect(() => {
     const controller = controllerRef.current;
@@ -387,8 +438,7 @@ export function useJewelryRenderer({
       return;
     }
 
-    const canvasWidth = canvas.clientWidth || canvas.width;
-    const canvasHeight = canvas.clientHeight || canvas.height;
+    const { width: canvasWidth, height: canvasHeight } = measureRenderCanvas(canvas);
     const videoWidth =
       sourceActive && photo && photo.naturalWidth > 0
         ? photo.naturalWidth
@@ -424,6 +474,7 @@ export function useJewelryRenderer({
     fitScale,
     isStageActive,
     latestFrame,
+    layoutRevision,
     modelStatus,
     photoElementRef,
     renderCanvasRef,

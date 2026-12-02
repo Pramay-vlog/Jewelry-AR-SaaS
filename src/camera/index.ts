@@ -1,6 +1,7 @@
 export {
   attachStreamToVideo,
   buildVideoConstraints,
+  getOrientationAwareIdealDimensions,
   listVideoInputDevices,
   startCameraStream,
   stopCameraStream,

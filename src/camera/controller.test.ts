@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildVideoConstraints,
+  getOrientationAwareIdealDimensions,
   listVideoInputDevices,
   startCameraStream,
   stopCameraStream,
@@ -96,5 +97,16 @@ describe('camera controller', () => {
       { deviceId: 'cam-1', label: 'Back Camera' },
       { deviceId: 'cam-2', label: 'Camera 2' },
     ]);
+  });
+
+  it('chooses portrait ideal camera dimensions on portrait mobile viewports and landscape on desktop', () => {
+    expect(getOrientationAwareIdealDimensions({ width: 390, height: 844 })).toEqual({
+      idealWidth: 720,
+      idealHeight: 1280,
+    });
+    expect(getOrientationAwareIdealDimensions({ width: 1280, height: 800 })).toEqual({
+      idealWidth: 1280,
+      idealHeight: 720,
+    });
   });
 });

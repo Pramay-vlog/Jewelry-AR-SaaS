@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   attachStreamToVideo,
+  getOrientationAwareIdealDimensions,
   listVideoInputDevices,
   startCameraStream,
   stopCameraStream,
@@ -76,9 +77,12 @@ export function useCamera(initialFacingMode: CameraFacingMode = 'environment'): 
       setStatus('requesting');
 
       try {
+        const { idealWidth, idealHeight } = getOrientationAwareIdealDimensions();
         const stream = await startCameraStream({
           facingMode: targetFacingMode,
           deviceId: targetDeviceId,
+          idealWidth,
+          idealHeight,
         });
 
         // If the component unmounted or another start/stop occurred while awaiting permission,

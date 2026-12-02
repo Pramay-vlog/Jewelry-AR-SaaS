@@ -176,7 +176,7 @@ video {
 .workspace-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @container workspace (inline-size > 52rem) {
@@ -188,6 +188,7 @@ video {
 
 .stage-card,
 .panel-card {
+  min-inline-size: 0;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -198,6 +199,7 @@ video {
 
 .camera-viewport {
   position: relative;
+  min-inline-size: 0;
   inline-size: 100%;
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-md);
@@ -215,6 +217,8 @@ video {
 }
 
 .camera-video {
+  position: absolute;
+  inset: 0;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
@@ -226,8 +230,6 @@ video {
 }
 
 .camera-video--hidden {
-  position: absolute;
-  inset: 0;
   opacity: 0;
   pointer-events: none;
 }

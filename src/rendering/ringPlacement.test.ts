@@ -317,4 +317,77 @@ describe('computeRingTransformFromAnchor', () => {
       }
     }
   });
+
+  it('preserves cover-cropped coordinates and scale on mobile portrait (360x480) viewports for both portrait (720x1280) and landscape (1280x720) camera streams', () => {
+    const portraitLandmarks = createBackOfHandLandmarks('Right');
+    const portraitAspect = 1280 / 720;
+    // Vertical vs horizontal palm width on a 720x1280 portrait stream (scale: 0.2 of imageWidth)
+    portraitLandmarks[5] = { x: 0.35, y: 0.45, z: 0, visibility: 1 };
+    portraitLandmarks[17] = { x: 0.55, y: 0.45, z: 0, visibility: 1 };
+    portraitLandmarks[13] = { x: 0.48, y: 0.43, z: 0, visibility: 1 };
+    portraitLandmarks[14] = { x: 0.48, y: 0.36, z: 0, visibility: 1 };
+
+    const anchorPortraitCam = computeFingerAnchor(portraitLandmarks, {
+      finger: 'ring',
+      handedness: 'Right',
+      videoAspectRatio: portraitAspect,
+    });
+    expect(anchorPortraitCam).not.toBeNull();
+    if (!anchorPortraitCam) {
+      return;
+    }
+
+    // In 360x480 box with 720x1280 stream: coverScale = 0.5 -> rendered = 360x640, offsetY = -80
+    // Expected screen x for ring center (0.48): 0.48 * 360 = 172.8 -> sceneX = 172.8 - 180 = -7.2
+    // Expected screen y for ring center (0.43 + (0.36-0.43)*0.38 = 0.4034): 0.4034*640 - 80 = 178.176 -> sceneY = 240 - 178.176 = 61.824
+    const portraitRear = computeRingTransformFromAnchor(anchorPortraitCam, {
+      videoWidth: 720,
+      videoHeight: 1280,
+      canvasWidth: 360,
+      canvasHeight: 480,
+      mirrored: false,
+    });
+    expect(portraitRear).not.toBeNull();
+    expect(portraitRear?.position.x).toBeCloseTo(-7.2, 2);
+    expect(portraitRear?.position.y).toBeCloseTo(61.824, 2);
+    expect(portraitRear?.uniformScale).toBeCloseTo(0.2 * 360 * 0.255, 2);
+
+    // Front camera mirrors normalized X cleanly on portrait viewport
+    const portraitFront = computeRingTransformFromAnchor(anchorPortraitCam, {
+      videoWidth: 720,
+      videoHeight: 1280,
+      canvasWidth: 360,
+      canvasHeight: 480,
+      mirrored: true,
+    });
+    expect(portraitFront?.position.x).toBeCloseTo(7.2, 2);
+    expect(portraitFront?.position.y).toBeCloseTo(61.824, 2);
+
+    // Landscape 1280x720 stream cropped into 360x480 portrait box: coverScale = 480/720 = 2/3, rendered = 853.333x480
+    const landscapeAspect = 720 / 1280;
+    const landscapeAnchor = computeFingerAnchor(portraitLandmarks, {
+      finger: 'ring',
+      handedness: 'Right',
+      videoAspectRatio: landscapeAspect,
+    });
+    expect(landscapeAnchor).not.toBeNull();
+    if (!landscapeAnchor) {
+      return;
+    }
+    const landscapeCroppedMobile = computeRingTransformFromAnchor(landscapeAnchor, {
+      videoWidth: 1280,
+      videoHeight: 720,
+      canvasWidth: 360,
+      canvasHeight: 480,
+      mirrored: false,
+    });
+    expect(landscapeCroppedMobile).not.toBeNull();
+    const expectedRenderedWidth = 1280 * (480 / 720);
+    const expectedOffsetX = (360 - expectedRenderedWidth) * 0.5;
+    expect(landscapeCroppedMobile?.position.x).toBeCloseTo(
+      0.48 * expectedRenderedWidth + expectedOffsetX - 180,
+      2,
+    );
+    expect(landscapeCroppedMobile?.position.y).toBeCloseTo(240 - 0.4034 * 480, 2);
+  });
 });

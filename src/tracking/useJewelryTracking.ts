@@ -751,11 +751,39 @@ export function useJewelryTracking({
   ]);
 
   useEffect(() => {
-    if (!showDebugOverlay && canvasRef.current) {
-      const ctx = canvasRef.current.getContext('2d');
-      ctx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      return;
     }
-  }, [canvasRef, showDebugOverlay]);
+    if (!showDebugOverlay) {
+      const ctx = canvas.getContext('2d');
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    if (inputMode === 'camera') {
+      return;
+    }
+
+    const syncStaticOverlay = () => {
+      const activeCanvas = canvasRef.current;
+      const activeImg = photoElementRef?.current;
+      if (activeCanvas && activeImg) {
+        drawJewelryDebugOverlay(activeCanvas, activeImg, latestFrame, facingMode, false);
+      }
+    };
+
+    syncStaticOverlay();
+    const img = photoElementRef?.current;
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncStaticOverlay) : null;
+    resizeObserver?.observe(canvas);
+    img?.addEventListener('load', syncStaticOverlay);
+
+    return () => {
+      resizeObserver?.disconnect();
+      img?.removeEventListener('load', syncStaticOverlay);
+    };
+  }, [canvasRef, facingMode, inputMode, latestFrame, photoElementRef, showDebugOverlay]);
 
   return {
     trackerKind,

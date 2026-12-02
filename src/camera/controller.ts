@@ -4,6 +4,28 @@ import type { CameraDeviceInfo, CameraStartOptions } from './types';
 const DEFAULT_IDEAL_WIDTH = 1280;
 const DEFAULT_IDEAL_HEIGHT = 720;
 
+export function getOrientationAwareIdealDimensions(viewport?: { width: number; height: number }): {
+  idealWidth: number;
+  idealHeight: number;
+} {
+  const width =
+    viewport?.width ?? (typeof window !== 'undefined' ? window.innerWidth : DEFAULT_IDEAL_WIDTH);
+  const height =
+    viewport?.height ?? (typeof window !== 'undefined' ? window.innerHeight : DEFAULT_IDEAL_HEIGHT);
+
+  if (height > width) {
+    return {
+      idealWidth: DEFAULT_IDEAL_HEIGHT,
+      idealHeight: DEFAULT_IDEAL_WIDTH,
+    };
+  }
+
+  return {
+    idealWidth: DEFAULT_IDEAL_WIDTH,
+    idealHeight: DEFAULT_IDEAL_HEIGHT,
+  };
+}
+
 export function buildVideoConstraints(options: CameraStartOptions = {}): MediaStreamConstraints {
   const {
     facingMode = 'environment',

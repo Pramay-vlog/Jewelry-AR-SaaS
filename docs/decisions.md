@@ -200,3 +200,14 @@
   - Update `resolveAnatomicalHandedness(categoryName, rawVideoIsUnmirrored = true)` in `src/tracking/fingerAnchor.ts` to preserve `HandLandmarker`'s reported subject handedness on un-mirrored `<video>`/`<img>` inputs and swap only when `rawVideoIsUnmirrored === false` (pre-mirrored frames).
   - Align `buildSampleModelDetection()` in `src/tracking/sampleModels.ts` (`'Right'` for the un-mirrored dorsal right-hand SVG fixtures) and add orientation regression tests across `ring`, `bracelet`, `watch`, and `watch-set` in `src/rendering/ringPlacement.test.ts` verifying `localX.x > 0.95`, `localY.y > 0.95`, and `localZ.z > 0.95`.
 - **Consequences:** All hand and wrist categories orient outward toward the viewer with non-mirrored watch dials/crowns, ring settings, and cuff openings under both un-mirrored and CSS-mirrored (`facingMode === 'user'`) views.
+
+## ADR-019: Mobile Portrait Camera Stage Overlay Alignment & Resize Synchronization
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Context:** On mobile viewports (`<= 36rem`, `aspect-ratio: 3 / 4`), active `<video class="camera-video">` rendered as an in-flow CSS Grid child while `.render-overlay` and `.tracking-overlay` used `position: absolute; inset: 0;`. Intrinsic `<video>` sizing inside `.camera-viewport` and an unconstrained `1fr` mobile grid track caused `<video>` and the overlay `<canvas>` elements to occupy mismatched rectangles, while `useRingRenderer` / `useJewelryRenderer` resized the WebGL frustum without re-projecting anchor transforms when canvas dimensions or video metadata changed, and `useCamera` always requested `1280x720` landscape constraints even on portrait phones.
+- **Decision:**
+  - Pin `.camera-video` to `position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover;` in `src/styles/app.css` alongside `.photo-stage-img`, `.render-overlay`, and `.tracking-overlay`, and set `minmax(0, 1fr)` / `min-inline-size: 0` on mobile grid containers.
+  - Add `getOrientationAwareIdealDimensions()` in `src/camera/controller.ts` and pass orientation-aware ideal constraints (`720x1280` when portrait) from `useCamera`.
+  - Synchronize `useRingRenderer`, `useJewelryRenderer`, and static `useJewelryTracking` debug overlays on `ResizeObserver`, `window` `resize`/`orientationchange`, `video` `loadedmetadata`/`resize`, and `img` `load` events so anchors re-project immediately on mobile viewport or stream changes.
+- **Consequences:** Video feeds and 3D WebGL / 2D landmark overlays always share the exact same layout box across mobile portrait, landscape, and dynamic camera metadata updates.
